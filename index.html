@@ -2,19 +2,85 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Christmas Tree</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #030408; }
-  video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #030408;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  /* Ẩn triệt để thanh điều khiển ngầm trên các trình duyệt nhân Chromium/WebKit */
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
+  /* Lớp phủ vô hình chặn mọi tương tác trực tiếp vào thẻ video */
+  .shield {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: transparent;
+  }
 </style>
 </head>
 <body>
-<!-- muted + playsinline để trình duyệt cho phép tự phát, kể cả trên điện thoại -->
-<video src="christmas_tree.mp4" autoplay muted loop playsinline disablepictureinpicture></video>
-<script>
-  // Nếu điện thoại chặn tự phát, chạm một lần để bắt đầu (không thể tạm dừng)
-  addEventListener("pointerdown", () => document.querySelector("video").play());
-</script>
+  <video
+    id="treeVideo"
+    src="christmas_tree.mp4"
+    autoplay
+    muted
+    loop
+    playsinline
+    webkit-playsinline
+    disablepictureinpicture
+    disableremoteplayback
+    controlslist="nodownload nofullscreen noremoteplayback">
+  </video>
+
+  <!-- Lớp kính chắn bảo vệ -->
+  <div class="shield"></div>
+
+  <script>
+    const video = document.getElementById("treeVideo");
+
+    // 1. Chặn menu chuột phải (Lưu video, Hiện điều khiển...)
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // 2. Chặn phím Space, K, hoặc nút Media trên bàn phím làm dừng video
+    document.addEventListener("keydown", (e) => {
+      if (["Space", "KeyK", "MediaPlayPause"].includes(e.code)) {
+        e.preventDefault();
+      }
+    });
+
+    // 3. Tự động phát lại ngay lập tức nếu video bị trình duyệt hoặc hệ thống ép tạm dừng
+    video.addEventListener("pause", () => {
+      video.play().catch(() => {});
+    });
+
+    // 4. Kích hoạt phát nếu trình duyệt di động chặn autoplay ban đầu
+    document.addEventListener("pointerdown", () => {
+      if (video.paused) video.play().catch(() => {});
+    });
+  </script>
 </body>
 </html>
