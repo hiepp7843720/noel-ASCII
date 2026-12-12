@@ -48,7 +48,6 @@
     src="christmas_tree.mp4"
     autoplay
     muted
-    loop
     playsinline
     webkit-playsinline
     disablepictureinpicture
@@ -72,14 +71,18 @@
       }
     });
 
-    // 3. Tự động phát lại ngay lập tức nếu video bị trình duyệt hoặc hệ thống ép tạm dừng
+    // 3. Tự động phát lại nếu bị ép dừng giữa chừng, NHƯNG giữ nguyên trạng thái dừng khi đã chiếu hết (!video.ended)
     video.addEventListener("pause", () => {
-      video.play().catch(() => {});
+      if (!video.ended) {
+        video.play().catch(() => {});
+      }
     });
 
-    // 4. Kích hoạt phát nếu trình duyệt di động chặn autoplay ban đầu
+    // 4. Kích hoạt phát nếu trình duyệt di động chặn autoplay ban đầu (chỉ chạy khi chưa chiếu hết)
     document.addEventListener("pointerdown", () => {
-      if (video.paused) video.play().catch(() => {});
+      if (video.paused && !video.ended) {
+        video.play().catch(() => {});
+      }
     });
   </script>
 </body>
