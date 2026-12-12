@@ -24,7 +24,6 @@
     pointer-events: none;
   }
 
-  /* Ẩn triệt để thanh điều khiển ngầm trên các trình duyệt nhân Chromium/WebKit */
   video::-webkit-media-controls,
   video::-webkit-media-controls-enclosure,
   video::-webkit-media-controls-panel,
@@ -33,7 +32,6 @@
     -webkit-appearance: none;
   }
 
-  /* Lớp phủ vô hình chặn mọi tương tác trực tiếp vào thẻ video */
   .shield {
     position: fixed;
     inset: 0;
@@ -55,32 +53,41 @@
     controlslist="nodownload nofullscreen noremoteplayback">
   </video>
 
-  <!-- Lớp kính chắn bảo vệ -->
   <div class="shield"></div>
 
   <script>
     const video = document.getElementById("treeVideo");
 
-    // 1. Chặn menu chuột phải (Lưu video, Hiện điều khiển...)
+    // Mốc thời gian (tính bằng giây) ngay sau khi hiệu ứng tạo cây kết thúc và cây bắt đầu xoay
+    // Hãy thay đổi số 4.0 này cho khớp với video thực tế của bạn (ví dụ: 3.5, 5.0...)
+    const LOOP_START = 6.0;
+
+    // 1. Chặn menu chuột phải
     document.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // 2. Chặn phím Space, K, hoặc nút Media trên bàn phím làm dừng video
+    // 2. Chặn phím tắt tạm dừng
     document.addEventListener("keydown", (e) => {
       if (["Space", "KeyK", "MediaPlayPause"].includes(e.code)) {
         e.preventDefault();
       }
     });
 
-    // 3. Tự động phát lại nếu bị ép dừng giữa chừng, NHƯNG giữ nguyên trạng thái dừng khi đã chiếu hết (!video.ended)
+    // 3. Khi video chạy hết, nhảy thẳng về mốc cây đã hoàn chỉnh (LOOP_START) và phát tiếp
+    video.addEventListener("ended", () => {
+      video.currentTime = LOOP_START;
+      video.play().catch(() => {});
+    });
+
+    // 4. Giữ video luôn chạy nếu bị trình duyệt ép tạm dừng giữa chừng
     video.addEventListener("pause", () => {
       if (!video.ended) {
         video.play().catch(() => {});
       }
     });
 
-    // 4. Kích hoạt phát nếu trình duyệt di động chặn autoplay ban đầu (chỉ chạy khi chưa chiếu hết)
+    // 5. Kích hoạt phát nếu trình duyệt di động chặn autoplay ban đầu
     document.addEventListener("pointerdown", () => {
-      if (video.paused && !video.ended) {
+      if (video.paused) {
         video.play().catch(() => {});
       }
     });
